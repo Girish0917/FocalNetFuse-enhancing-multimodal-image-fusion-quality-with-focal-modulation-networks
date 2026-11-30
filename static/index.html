@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocalNetFuse: Multimodal Image Fusion Dashboard</title>
+  <meta name="description" content="Execution and evaluation dashboard for FocalNetFuse multimodal image fusion using Focal Modulation Networks and Invertible Neural Networks.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/index.css?v=detector-labeling-1">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Navbar -->
+    <header class="navbar">
+      <div class="nav-brand">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>FocalNetFuse</h1>
+          <span class="brand-subtitle">Multimodal Image Fusion System</span>
+        </div>
+        <div class="badge-usn">USN: 3BR24AI056</div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="studio-tab" id="tabBtnStudio">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Fusion Studio
+        </button>
+        <button class="nav-tab" data-tab="benchmark-tab" id="tabBtnBenchmark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Benchmark Metrics
+        </button>
+        <button class="nav-tab" data-tab="detector-tab" id="tabBtnDetector">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h6M7 16h10"/></svg>
+          Train Detector
+        </button>
+        <button class="nav-tab" data-tab="architecture-tab" id="tabBtnArch">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Architecture & Report
+        </button>
+      </nav>
+
+      <div class="nav-status">
+        <div class="status-dot"></div>
+        <span>Model Ready (CPU)</span>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- STUDIO TAB -->
+      <section id="studio-tab" class="tab-pane active">
+        <div class="studio-grid">
+          <!-- Left Control Panel -->
+          <aside class="control-panel glass-card">
+            <div class="panel-section">
+              <h2 class="panel-heading">
+                <span class="icon-chip">1</span> Select Modality Pair
+              </h2>
+              <div class="preset-cards" id="presetCards">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <h2 class="panel-heading">
+                <span class="icon-chip">2</span> Custom Image Upload
+              </h2>
+              <div class="upload-dropzone" id="uploadZone">
+                <div class="upload-inputs">
+                  <div class="upload-box drop-target" id="visUploadBox" data-role="vis">
+                    <div class="upload-box-header">
+                      <label for="visFileInput">Visible / Modality A</label>
+                      <button type="button" class="upload-clear-btn" data-role="vis" hidden>Clear</button>
+                    </div>
+                    <div class="upload-preview" id="visPreviewWrap">
+                      <img id="visPreviewImg" alt="Visible preview" hidden>
+                      <div class="upload-placeholder" id="visPlaceholder">Drop image here or browse</div>
+                    </div>
+                    <div class="upload-meta-row">
+                      <span class="file-name" id="visFileName">No file</span>
+                      <span class="file-meta" id="visFileMeta">PNG / JPG / WEBP</span>
+                    </div>
+                    <input type="file" id="visFileInput" accept="image/*">
+                  </div>
+
+                  <div class="upload-box drop-target" id="irUploadBox" data-role="ir">
+                    <div class="upload-box-header">
+                      <label for="irFileInput">Infrared / Modality B</label>
+                      <button type="button" class="upload-clear-btn" data-role="ir" hidden>Clear</button>
+                    </div>
+                    <div class="upload-preview" id="irPreviewWrap">
+                      <img id="irPreviewImg" alt="Infrared preview" hidden>
+                      <div class="upload-placeholder" id="irPlaceholder">Drop image here or browse</div>
+                    </div>
+                    <div class="upload-meta-row">
+                      <span class="file-name" id="irFileName">No file</span>
+                      <span class="file-meta" id="irFileMeta">PNG / JPG / WEBP</span>
+                    </div>
+                    <input type="file" id="irFileInput" accept="image/*">
+                  </div>
+                </div>
+
+                <div class="upload-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnUseCurrentPreset">
+                    Use Current Preset
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnResetCustom">
+                    Reset
+                  </button>
+                </div>
+
+                <button class="btn btn-secondary btn-sm" id="btnUploadFuse" disabled>
+                  Fuse Custom Pair
+                </button>
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <h2 class="panel-heading">
+                <span class="icon-chip">3</span> Analysis Options
+              </h2>
+              <div class="analysis-options">
+                <label class="analysis-option"><input type="checkbox" id="optionAlign" checked><span>Automatic image alignment</span></label>
+                <label class="analysis-option"><input type="checkbox" id="optionLowLight" checked><span>Low-light enhancement</span></label>
+                <label class="analysis-option"><input type="checkbox" id="optionDenoise"><span>Input denoising</span></label>
+                <label class="analysis-option"><input type="checkbox" id="optionDetect" checked><span>Object detection and task guidance</span></label>
+              </div>
+            </div>
+
+            <div class="panel-section action-section">
+              <button class="btn btn-primary btn-glow" id="btnRunFuse">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span>Execute FocalNetFuse</span>
+              </button>
+              <div class="execution-meta" id="executionMeta">
+                Status: Ready to fuse
+              </div>
+            </div>
+          </aside>
+
+          <!-- Center Stage: Comparison & Results -->
+          <div class="viewport-stage glass-card">
+            <div class="stage-header">
+              <div class="stage-title">
+                <h3 id="currentPairTitle">Night Street Scene</h3>
+                <span class="tag-pill" id="currentPairCategory">Surveillance</span>
+              </div>
+              <div class="view-mode-toggle">
+                <button class="btn-toggle active" id="btnModeSlider">Split Slider</button>
+                <button class="btn-toggle" id="btnModeSideBySide">Side-by-Side</button>
+              </div>
+            </div>
+
+            <!-- Interactive Stage Views -->
+            <div class="stage-body">
+              <!-- Slider Mode -->
+              <div class="slider-comparison-container" id="sliderContainer">
+                <div class="img-wrapper before-wrapper">
+                  <img id="sliderImgBefore" src="" alt="Source Modality">
+                  <span class="img-label label-before">Infrared (Thermal)</span>
+                </div>
+                <div class="img-wrapper after-wrapper" id="afterWrapper">
+                  <img id="sliderImgAfter" src="" alt="Fused Result">
+                  <span class="img-label label-after">FocalNetFuse Result</span>
+                </div>
+                <input type="range" min="0" max="100" value="50" class="split-slider-input" id="splitSlider">
+                <div class="slider-handle" id="sliderHandle"></div>
+              </div>
+
+              <!-- Side-by-side Mode -->
+              <div class="side-by-side-container hidden" id="sideBySideContainer">
+                <div class="sbs-card">
+                  <div class="card-tag">Visible Image (RGB/Luma)</div>
+                  <img id="sbsVisImg" src="" alt="Visible">
+                </div>
+                <div class="sbs-card">
+                  <div class="card-tag">Infrared Image (Thermal)</div>
+                  <img id="sbsIrImg" src="" alt="Infrared">
+                </div>
+                <div class="sbs-card highlighted-card">
+                  <div class="card-tag tag-fused">FocalNetFused Output</div>
+                  <img id="sbsFusedImg" src="" alt="Fused">
+                </div>
+              </div>
+            </div>
+
+            <!-- Dual-Branch Feature Maps -->
+            <div class="feature-maps-strip">
+              <div class="feature-card">
+                <div class="feat-header">
+                  <span class="feat-badge badge-fmn">FMN Branch</span>
+                  <h4>Global Base Feature Map</h4>
+                </div>
+                <p class="feat-desc">Focal Modulation Network extracts long-range contextual dependencies and ambient scene structure.</p>
+                <div class="feat-img-wrap">
+                  <img id="featBaseImg" src="" alt="Base Feature Map">
+                </div>
+              </div>
+
+              <div class="feature-card">
+                <div class="feat-header">
+                  <span class="feat-badge badge-inn">INN Branch</span>
+                  <h4>Detail Feature Map</h4>
+                </div>
+                <p class="feat-desc">Invertible Neural Network preserves high-frequency details, sharp edges, and thermal boundary highlights.</p>
+                <div class="feat-img-wrap">
+                  <img id="featDetailImg" src="" alt="Detail Feature Map">
+                </div>
+              </div>
+
+              <div class="feature-card">
+                <div class="feat-header">
+                  <span class="feat-badge badge-fmn">VIS</span>
+                  <h4>Visible Contribution</h4>
+                </div>
+                <p class="feat-desc">Visible-modality confidence map used to preserve reliable source detail around the network-decoded fused luminance.</p>
+                <div class="feat-img-wrap">
+                  <img id="visibleContributionImg" src="" alt="Visible modality contribution map">
+                </div>
+              </div>
+
+              <div class="feature-card">
+                <div class="feat-header">
+                  <span class="feat-badge badge-inn">IR</span>
+                  <h4>Infrared Contribution</h4>
+                </div>
+                <p class="feat-desc">Infrared-modality analysis map; displayed for diagnostics, not used to create the output.</p>
+                <div class="feat-img-wrap">
+                  <img id="infraredContributionImg" src="" alt="Infrared modality contribution map">
+                </div>
+              </div>
+
+              <div class="feature-card">
+                <div class="feat-header">
+                  <span class="feat-badge badge-inn">COCO</span>
+                  <h4>Detection Overlay</h4>
+                </div>
+                <p class="feat-desc" id="detectionSummary">Run object detection to annotate recognized objects in the fused image.</p>
+                <div class="feat-img-wrap">
+                  <img id="detectionsImg" src="" alt="Fused image with detected objects">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Quality Metrics Panel -->
+          <aside class="metrics-panel glass-card">
+            <h2 class="panel-heading">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              Quantitative Quality Scoreboard
+            </h2>
+            <p class="metrics-intro">Fusion metrics compare outputs with both sources. PSNR and CC are source-agreement proxies here, not ground-truth reconstruction scores:</p>
+
+            <div class="metric-cards-grid">
+              <div class="metric-card">
+                <span class="m-name">Entropy (EN)</span>
+                <span class="m-val" id="metricEN">--</span>
+                <span class="m-desc">Information richness</span>
+              </div>
+              <div class="metric-card">
+                <span class="m-name">Spatial Freq (SF)</span>
+                <span class="m-val" id="metricSF">--</span>
+                <span class="m-desc">Rate of edge changes</span>
+              </div>
+              <div class="metric-card">
+                <span class="m-name">Avg Gradient (AG)</span>
+                <span class="m-val" id="metricAG">--</span>
+                <span class="m-desc">Clarity & texture sharpness</span>
+              </div>
+              <div class="metric-card">
+                <span class="m-name">Mutual Info (MI)</span>
+                <span class="m-val" id="metricMI">--</span>
+                <span class="m-desc">Information transfer</span>
+              </div>
+              <div class="metric-card">
+                <span class="m-name">PSNR (dB)</span>
+                <span class="m-val" id="metricPSNR">--</span>
+                <span class="m-desc">Source-agreement proxy</span>
+              </div>
+              <div class="metric-card">
+                <span class="m-name">Correlation (CC)</span>
+                <span class="m-val" id="metricCC">--</span>
+                <span class="m-desc">Pearson correlation</span>
+              </div>
+              <div class="metric-card">
+                <span class="m-name">Std Dev (SD)</span>
+                <span class="m-val" id="metricSD">--</span>
+                <span class="m-desc">Contrast dispersion</span>
+              </div>
+              <div class="metric-card">
+                <span class="m-name">Diff Corr (SCD)</span>
+                <span class="m-val" id="metricSCD">--</span>
+                <span class="m-desc">Complementary balance</span>
+              </div>
+              <div class="metric-card">
+                <span class="m-name">Visual Fidelity (VIFF)</span>
+                <span class="m-val" id="metricVIFF">--</span>
+                <span class="m-desc">Multi-scale information fidelity</span>
+              </div>
+              <div class="metric-card">
+                <span class="m-name">Edge Preservation (Qabf)</span>
+                <span class="m-val" id="metricQabf">--</span>
+                <span class="m-desc">Source-edge transfer score</span>
+              </div>
+              <div class="metric-card">
+                <span class="m-name">Inference Time</span>
+                <span class="m-val" id="metricLatency">--</span>
+                <span class="m-desc">Fusion and metric computation</span>
+              </div>
+              <div class="metric-card">
+                <span class="m-name">Detected Objects</span>
+                <span class="m-val" id="metricDetections">--</span>
+                <span class="m-desc">COCO SSDLite confidence-filtered boxes</span>
+              </div>
+            </div>
+
+            <div class="quick-download-box">
+              <button class="btn btn-outline w-full" id="btnDownloadFused">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download Fused Result
+              </button>
+              <button class="btn btn-outline w-full" id="btnDownloadDetections" disabled>
+                Download Detection Overlay
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- BENCHMARK TAB -->
+      <section id="benchmark-tab" class="tab-pane">
+        <div class="benchmark-container glass-card">
+          <div class="benchmark-header">
+            <h2>Objective Quality Benchmark Across Modality Pairs</h2>
+            <button class="btn btn-secondary btn-sm" id="btnRefreshBenchmark">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              Recalculate Benchmark
+            </button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="benchmark-table">
+              <thead>
+                <tr>
+                  <th>Modality Pair</th>
+                  <th>EN (Entropy)</th>
+                  <th>SD (Std Dev)</th>
+                  <th>SF (Spatial Freq)</th>
+                  <th>AG (Avg Grad)</th>
+                  <th>MI (Mutual Info)</th>
+                  <th>PSNR (dB)</th>
+                  <th>CC (Correlation)</th>
+                  <th>VIFF</th>
+                  <th>Qabf</th>
+                  <th>Latency (ms)</th>
+                  <th>Detections</th>
+                </tr>
+              </thead>
+              <tbody id="benchmarkTableBody">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+          <p class="benchmark-note">Detection counts are not accuracy scores. Train a project-specific detector from labeled images in the Train Detector tab to measure held-out precision, recall, and F1 at IoU 0.50. These scores depend on the amount and quality of your labels.</p>
+
+          <div class="metric-explanations-grid">
+            <div class="explain-card">
+              <h4>Entropy (EN)</h4>
+              <p>Higher is better. Measures the average information quantity in the fused image.</p>
+            </div>
+            <div class="explain-card">
+              <h4>Average Gradient (AG)</h4>
+              <p>Higher is better. Quantifies fine structural gradients and edge sharpness.</p>
+            </div>
+            <div class="explain-card">
+              <h4>Mutual Information (MI)</h4>
+              <p>Higher is better. Indicates the amount of relevant information transferred from source images.</p>
+            </div>
+            <div class="explain-card">
+              <h4>Visual Information Fidelity (VIFF)</h4>
+              <p>Higher is better. Quantifies perceptual image quality based on natural scene statistics.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DETECTOR TRAINING TAB -->
+      <section id="detector-tab" class="tab-pane">
+        <div class="detector-workspace glass-card">
+          <div class="detector-intro">
+            <span class="doc-tag">Private, local image labeling</span>
+            <h2>Teach the detector what to find</h2>
+            <p>Upload images similar to the fused images you will detect on. Draw a box around each object and give it a class name, such as person, car, or bus. Your images stay on this computer.</p>
+            <div class="detector-guidance">
+              <strong>For useful results:</strong> label at least 20 varied images for each object type, including different sizes, distances, lighting, and empty scenes. Five images only unlock a training trial; they are not enough to establish reliable accuracy.
+            </div>
+          </div>
+
+          <div class="detector-toolbar">
+            <label class="btn btn-secondary btn-sm" for="detectorImageInput">Add images</label>
+            <input type="file" id="detectorImageInput" accept="image/*" multiple hidden>
+            <select id="detectorImageSelect" aria-label="Choose an image to annotate"></select>
+            <span id="detectorDatasetCount">Loading dataset…</span>
+          </div>
+
+          <div class="detector-editor-grid">
+            <div class="detector-canvas-wrap">
+              <canvas id="detectorCanvas" aria-label="Image annotation canvas"></canvas>
+              <p id="detectorCanvasHint">Add an image to begin. Drag on the image to draw a box around an object.</p>
+            </div>
+            <aside class="detector-controls">
+              <label for="detectorClassInput">Object class</label>
+              <input id="detectorClassInput" type="text" list="detectorClassList" value="person" maxlength="60" placeholder="e.g. person">
+              <datalist id="detectorClassList"></datalist>
+              <p class="detector-help">Use the same class spelling for the same kind of object in every image.</p>
+              <h3>Boxes in this image</h3>
+              <ul id="detectorBoxList" class="detector-box-list"></ul>
+              <div class="detector-actions">
+                <button class="btn btn-secondary btn-sm" id="detectorUndoBtn" type="button">Undo last box</button>
+                <button class="btn btn-primary btn-sm" id="detectorSaveBtn" type="button" disabled>Save labels</button>
+              </div>
+              <div class="detector-training-card">
+                <h3>Train your detector</h3>
+                <p>Fine-tune a pretrained lightweight detector using your saved boxes. The evaluation uses a held-out part of your small dataset.</p>
+                <button class="btn btn-primary w-full" id="detectorTrainBtn" type="button" disabled>Train detector (10 epochs)</button>
+                <p id="detectorTrainStatus" class="detector-train-status">Label at least 5 images to enable training.</p>
+                <pre id="detectorTrainLog" class="detector-train-log" hidden></pre>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ARCHITECTURE & REPORT TAB -->
+      <section id="architecture-tab" class="tab-pane">
+        <div class="doc-container glass-card">
+          <div class="doc-hero">
+            <span class="doc-tag">Mini Project: 3BR24AI056</span>
+            <h2>FocalNetFuse: Enhancing Multimodal Image Fusion Quality with Focal Modulation Networks</h2>
+            <p class="doc-lead">
+              A dual-branch feature decomposition network resolving the conflict between global contextual understanding and high-frequency fine detail preservation.
+            </p>
+          </div>
+
+          <div class="doc-grid">
+            <div class="doc-column">
+              <div class="card-article">
+                <h3>Implemented Analysis Path</h3>
+                <ul>
+                  <li>ECC affine registration aligns visible structure to infrared before feature extraction and reports when registration is rejected.</li>
+                  <li>The trained feature-fusion network and decoder reconstruct the fused luminance; confidence-weighted source detail is then restored to preserve edges and textures.</li>
+                  <li>Local confidence maps combine two contrast neighborhoods, gradients and noise estimates to balance visible and infrared detail.</li>
+                  <li>Optional low-light CLAHE, bilateral denoising and pretrained COCO SSDLite detection can guide local modality emphasis.</li>
+                  <li>Base/detail feature maps, modality contribution maps, detection overlays, VIFF, Qabf, latency and detector counts are available in the studio and benchmark.</li>
+                </ul>
+                <p>Detector guidance is inference-time and uses generic COCO classes; target-domain detection accuracy and learned task-aware fusion require labeled data and retraining.</p>
+              </div>
+
+              <div class="card-article">
+                <h3>1. The Core Idea in Simple Language</h3>
+                <p>
+                  Imagine having two pictures of the same scene:
+                </p>
+                <ul>
+                  <li><strong>Infrared Image:</strong> Detects thermal heat, making humans and engines glowing bright even in pitch darkness or fog.</li>
+                  <li><strong>Visible Image:</strong> Captures color, fine textures, lighting, and environmental surfaces.</li>
+                </ul>
+                <p>
+                  Instead of choosing one, <strong>FocalNetFuse</strong> combines the strengths of both without blurring or losing contrast.
+                </p>
+              </div>
+
+              <div class="card-article">
+                <h3>2. Dual-Branch Decomposition Architecture</h3>
+                <div class="branch-diagram">
+                  <div class="branch-box branch-fmn-box">
+                    <strong>Branch 1: Focal Modulation Network (FMN)</strong>
+                    <span>Extracts global context across the entire image (e.g., "there is a road here, building there") more efficiently than heavy Self-Attention.</span>
+                  </div>
+                  <div class="branch-box branch-inn-box">
+                    <strong>Branch 2: Invertible Neural Network (INN)</strong>
+                    <span>Preserves high-frequency details (hairline edges, road markings, heat boundaries) without information loss through reversible mappings.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="doc-column">
+              <div class="card-article">
+                <h3>3. Mutual Information (MI) Driven Loss</h3>
+                <p>
+                  Mutual Information determines how much two feature spaces share:
+                </p>
+                <ul>
+                  <li><strong>Maximized MI</strong> on base features: Ensures shared ambient context from both modalities is merged smoothly.</li>
+                  <li><strong>Minimized MI</strong> on detail features: Guarantees unique modality-specific features (e.g., thermal hotspots vs road stripes) don't cancel each other out.</li>
+                </ul>
+              </div>
+
+              <div class="card-article">
+                <h3>4. Proposed Extensions & Future Roadmap</h3>
+                <p>
+                  As outlined in the mini project documentation (USN: <code>3BR24AI056</code>):
+                </p>
+                <ol>
+                  <li><strong>Extended Modality Coverage:</strong> Expanding to RGB + Depth, LiDAR + Camera, and multi-spectral satellite imagery.</li>
+                  <li><strong>Adaptive Frequency Decomposition:</strong> Replacing fixed frequency separation with learnable attention gates.</li>
+                  <li><strong>Multi-Scale FMN:</strong> Processing varying object scales (pedestrians, vehicles, large buildings) simultaneously.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div>FocalNetFuse Multimodal Image Fusion &bull; Mini Project <code>3BR24AI056</code></div>
+      <div>Running on PyTorch 2.14 CPU Optimized Pipeline</div>
+    </footer>
+  </div>
+
+  <script src="/static/app.js?v=detector-labeling-1"></script>
+</body>
+</html>
